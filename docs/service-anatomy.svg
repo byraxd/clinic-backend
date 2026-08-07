@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2480" height="1080" viewBox="0 0 1240 540" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="mGray" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M1,1 L8,4.5 L1,8 Z" fill="#64748b"/></marker>
+    <marker id="mTeal" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M1,1 L8,4.5 L1,8 Z" fill="#0d9488"/></marker>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.13"/>
+    </filter>
+  </defs>
+
+  <rect width="1240" height="540" fill="#f1f5f9"/>
+
+  <text x="40" y="48" font-size="20" font-weight="700" fill="#0f172a">Service anatomy</text>
+  <text x="40" y="70" font-size="12" fill="#64748b">One Maven multi-module layout, identical across all four services</text>
+
+  <!-- SERVICE MODULE zone -->
+  <rect x="60" y="100" width="560" height="356" rx="14" fill="#eef2ff" stroke="#c7d2fe"/>
+  <text x="78" y="124" font-size="11" font-weight="700" fill="#6366f1" letter-spacing="1.5">SERVICE MODULE — SRC/MAIN · MVN TEST</text>
+
+  <!-- layered packages -->
+  <g filter="url(#shadow)"><rect x="90" y="140" width="500" height="44" rx="10" fill="#ffffff" stroke="#e2e8f0"/></g>
+  <rect x="90" y="140" width="4" height="44" rx="2" fill="#6366f1"/>
+  <text x="106" y="158" font-size="12.5" font-weight="600" fill="#0f172a">controller/</text>
+  <text x="106" y="176" font-size="10.5" fill="#64748b">REST endpoints · ApiPaths constants · request/response DTOs</text>
+
+  <line x1="340" y1="184" x2="340" y2="196" stroke="#64748b" stroke-width="1.6" marker-end="url(#mGray)"/>
+
+  <g filter="url(#shadow)"><rect x="90" y="198" width="500" height="44" rx="10" fill="#ffffff" stroke="#e2e8f0"/></g>
+  <rect x="90" y="198" width="4" height="44" rx="2" fill="#6366f1"/>
+  <text x="106" y="216" font-size="12.5" font-weight="600" fill="#0f172a">service/</text>
+  <text x="106" y="234" font-size="10.5" fill="#64748b">interface + impl · business rules · caching · transactions</text>
+
+  <line x1="340" y1="242" x2="340" y2="254" stroke="#64748b" stroke-width="1.6" marker-end="url(#mGray)"/>
+
+  <g filter="url(#shadow)"><rect x="90" y="256" width="500" height="44" rx="10" fill="#ffffff" stroke="#e2e8f0"/></g>
+  <rect x="90" y="256" width="4" height="44" rx="2" fill="#6366f1"/>
+  <text x="106" y="274" font-size="12.5" font-weight="600" fill="#0f172a">dao/</text>
+  <text x="106" y="292" font-size="10.5" fill="#64748b">hand-written SQL via JdbcClient · row mappers — no JPA</text>
+
+  <!-- cross-cutting packages -->
+  <g filter="url(#shadow)"><rect x="90" y="322" width="240" height="44" rx="10" fill="#ffffff" stroke="#e2e8f0"/></g>
+  <rect x="90" y="322" width="4" height="44" rx="2" fill="#94a3b8"/>
+  <text x="106" y="340" font-size="12.5" font-weight="600" fill="#0f172a">mapper/</text>
+  <text x="106" y="358" font-size="10.5" fill="#64748b">MapStruct DTO mapping</text>
+
+  <g filter="url(#shadow)"><rect x="350" y="322" width="240" height="44" rx="10" fill="#ffffff" stroke="#e2e8f0"/></g>
+  <rect x="350" y="322" width="4" height="44" rx="2" fill="#94a3b8"/>
+  <text x="366" y="340" font-size="12.5" font-weight="600" fill="#0f172a">exception/</text>
+  <text x="366" y="358" font-size="10.5" fill="#64748b">GlobalExceptionHandler · error contract</text>
+
+  <g filter="url(#shadow)"><rect x="90" y="378" width="240" height="44" rx="10" fill="#ffffff" stroke="#e2e8f0"/></g>
+  <rect x="90" y="378" width="4" height="44" rx="2" fill="#94a3b8"/>
+  <text x="106" y="396" font-size="12.5" font-weight="600" fill="#0f172a">aop/</text>
+  <text x="106" y="414" font-size="10.5" fill="#64748b">TimingAspect → /api/v1/performance</text>
+
+  <g filter="url(#shadow)"><rect x="350" y="378" width="240" height="44" rx="10" fill="#ffffff" stroke="#e2e8f0"/></g>
+  <rect x="350" y="378" width="4" height="44" rx="2" fill="#94a3b8"/>
+  <text x="366" y="396" font-size="12.5" font-weight="600" fill="#0f172a">db/changelog/</text>
+  <text x="366" y="414" font-size="10.5" fill="#64748b">Liquibase migrations (SQL files)</text>
+
+  <!-- INTEGRATION-TESTS zone -->
+  <rect x="660" y="100" width="520" height="356" rx="14" fill="#f0fdfa" stroke="#99f6e4"/>
+  <text x="678" y="124" font-size="11" font-weight="700" fill="#0d9488" letter-spacing="1.5">INTEGRATION-TESTS MODULE — MVN VERIFY · DOCKER</text>
+
+  <g filter="url(#shadow)"><rect x="690" y="140" width="460" height="44" rx="10" fill="#ffffff" stroke="#e2e8f0"/></g>
+  <rect x="690" y="140" width="4" height="44" rx="2" fill="#0d9488"/>
+  <text x="706" y="158" font-size="12.5" font-weight="600" fill="#0f172a">BaseSpecification</text>
+  <text x="706" y="176" font-size="10.5" fill="#64748b">@SpringBootTest RANDOM_PORT · one cached context · cleans DB per test</text>
+
+  <g filter="url(#shadow)"><rect x="690" y="198" width="220" height="58" rx="10" fill="#ffffff" stroke="#e2e8f0"/></g>
+  <rect x="690" y="198" width="4" height="58" rx="2" fill="#0d9488"/>
+  <text x="706" y="216" font-size="12.5" font-weight="600" fill="#0f172a">it.config/</text>
+  <text x="706" y="234" font-size="10.5" fill="#64748b">one XxxContainerInitializer</text>
+  <text x="706" y="248" font-size="10.5" fill="#64748b">per store · @ServiceConnection</text>
+
+  <g filter="url(#shadow)"><rect x="930" y="198" width="220" height="58" rx="10" fill="#ffffff" stroke="#e2e8f0"/></g>
+  <rect x="930" y="198" width="4" height="58" rx="2" fill="#0d9488"/>
+  <text x="946" y="216" font-size="12.5" font-weight="600" fill="#0f172a">it.util/</text>
+  <text x="946" y="234" font-size="10.5" fill="#64748b">DatabaseHelper — fixtures,</text>
+  <text x="946" y="248" font-size="10.5" fill="#64748b">direct DB access, cleanDatabase</text>
+
+  <g filter="url(#shadow)"><rect x="690" y="272" width="460" height="72" rx="10" fill="#ffffff" stroke="#e2e8f0"/></g>
+  <rect x="690" y="272" width="4" height="72" rx="2" fill="#0d9488"/>
+  <text x="706" y="292" font-size="12.5" font-weight="600" fill="#0f172a">it.dao / it.service / it.e2e / it.messaging / it.client</text>
+  <text x="706" y="310" font-size="10.5" fill="#64748b">*Spec classes on real PostgreSQL / Redis / RabbitMQ (Testcontainers)</text>
+  <text x="706" y="326" font-size="10.5" fill="#64748b">WireMock stands in for downstream services · failsafe picks **/*Spec.*</text>
+
+  <path d="M 690 380 C 660 400, 640 400, 614 388" fill="none" stroke="#0d9488" stroke-width="1.8" marker-end="url(#mTeal)"/>
+  <text x="700" y="404" font-size="10.5" fill="#0d9488" style="paint-order:stroke" stroke="#f1f5f9" stroke-width="3">boots and tests the real application, layer by layer</text>
+
+  <text x="40" y="502" font-size="11.5" fill="#94a3b8">unit + @WebMvcTest slice specs live in service/src/test (mvn test, no Docker) · GatewayService has the same shape minus dao/messaging</text>
+</svg>

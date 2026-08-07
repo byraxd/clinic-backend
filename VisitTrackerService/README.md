@@ -104,7 +104,7 @@ Trade-offs vs publish-after-commit: publish-after-commit is simpler and lower-la
 guarantees no loss at the cost of one extra table, a polling delay (≤1 s by default) and
 at-least-once delivery — a crash between publish and mark-published re-publishes the event, so
 consumers deduplicate by `eventId` (which is why the payload carries one). `completedAt` carries
-the visit's end time (TASK.md: the event carries "visit id, patient id, end time") as a UTC instant.
+the visit's end time (the event contract carries visit id, patient id and end time) as a UTC instant.
 
 ### Service discovery (Consul) and the direct-URL override
 

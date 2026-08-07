@@ -1,7 +1,8 @@
 # clinic-backend
 
 Mono-repo for all backend microservices of the Patient Visit Tracker system.
-See [TASK.md](TASK.md) for the full specification.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the architecture overview and
+[CONTRACTS.md](CONTRACTS.md) for everything crossing a service boundary.
 
 ## Projects
 
