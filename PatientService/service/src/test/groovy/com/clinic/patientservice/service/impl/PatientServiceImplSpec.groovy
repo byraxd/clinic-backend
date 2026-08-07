@@ -1,5 +1,6 @@
 package com.clinic.patientservice.service.impl
 
+import com.clinic.patientservice.config.PatientCacheEvictor
 import com.clinic.patientservice.dao.PatientDao
 import com.clinic.patientservice.dao.ProcessedEventDao
 import com.clinic.patientservice.entity.Patient
@@ -17,9 +18,11 @@ class PatientServiceImplSpec extends Specification {
 
     PatientDao patientDao = Mock()
     ProcessedEventDao processedEventDao = Mock()
+    PatientCacheEvictor patientCacheEvictor = Mock()
 
     // real MapStruct-generated mapper: mapping is part of the behavior under test
-    PatientServiceImpl service = new PatientServiceImpl(patientDao, processedEventDao, new PatientMapperImpl())
+    PatientServiceImpl service = new PatientServiceImpl(
+            patientDao, processedEventDao, new PatientMapperImpl(), patientCacheEvictor)
 
     // --- create ---
 
@@ -175,6 +178,32 @@ class PatientServiceImplSpec extends Specification {
         then:
         1 * processedEventDao.markProcessed(eventId) >> true
         1 * patientDao.updateLastVisitDate(45L, LocalDate.parse("2026-08-06")) >> 1
+        1 * patientCacheEvictor.evictAfterCommit(45L)
+    }
+
+    def "redelivered event does not evict the cache: nothing changed"() {
+        given:
+        def eventId = UUID.randomUUID()
+        processedEventDao.markProcessed(eventId) >> false
+
+        when:
+        service.applyVisitCompleted(eventId, 45L, Instant.parse("2026-08-06T14:30:00Z"))
+
+        then:
+        0 * patientCacheEvictor.evictAfterCommit(_)
+    }
+
+    def "an event for an unknown patient does not evict the cache"() {
+        given:
+        processedEventDao.markProcessed(_ as UUID) >> true
+        patientDao.updateLastVisitDate(99L, _ as LocalDate) >> 0
+
+        when:
+        service.applyVisitCompleted(UUID.randomUUID(), 99L, Instant.parse("2026-08-06T14:30:00Z"))
+
+        then:
+        thrown(PatientNotFoundException)
+        0 * patientCacheEvictor.evictAfterCommit(_)
     }
 
     def "redelivered event is skipped without touching the patient"() {

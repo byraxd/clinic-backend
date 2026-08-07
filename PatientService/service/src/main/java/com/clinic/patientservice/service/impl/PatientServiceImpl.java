@@ -1,6 +1,7 @@
 package com.clinic.patientservice.service.impl;
 
 import com.clinic.patientservice.config.CacheConfig;
+import com.clinic.patientservice.config.PatientCacheEvictor;
 import com.clinic.patientservice.dao.PatientDao;
 import com.clinic.patientservice.dao.ProcessedEventDao;
 import com.clinic.patientservice.entity.Patient;
@@ -32,6 +33,7 @@ public class PatientServiceImpl implements PatientService {
     private final PatientDao patientDao;
     private final ProcessedEventDao processedEventDao;
     private final PatientMapper patientMapper;
+    private final PatientCacheEvictor patientCacheEvictor;
 
     @Override
     public PatientDto create(PatientDto patient) {
@@ -90,10 +92,13 @@ public class PatientServiceImpl implements PatientService {
      * Idempotency: the processed-event insert and the last_visit_date update share one
      * transaction. A redelivered eventId fails to claim the processed_event row and is
      * skipped; a failure after claiming rolls both back, so a later redelivery retries cleanly.
+     *
+     * <p>The cache eviction is deferred to after the commit rather than declared with
+     * {@code @CacheEvict}: the annotation fires inside the transaction, letting a concurrent
+     * read re-cache the pre-commit row for the full TTL (see {@link PatientCacheEvictor}).
      */
     @Override
     @Transactional
-    @CacheEvict(cacheNames = CacheConfig.PATIENTS_CACHE, key = "#patientId")
     public void applyVisitCompleted(UUID eventId, Long patientId, Instant completedAt) {
         if (!processedEventDao.markProcessed(eventId)) {
             log.info("Duplicate visit.completed event {} ignored", eventId);
@@ -103,6 +108,7 @@ public class PatientServiceImpl implements PatientService {
         if (patientDao.updateLastVisitDate(patientId, visitDate) == 0) {
             throw new PatientNotFoundException(patientId);
         }
+        patientCacheEvictor.evictAfterCommit(patientId);
         log.info("Applied visit.completed event {}: patient {} last_visit_date -> {}",
                 eventId, patientId, visitDate);
     }
