@@ -1,0 +1,6 @@
+# Test-only configuration for the service module (unit + @WebMvcTest slices).
+# No Consul in tests — see CONTRACTS.md.
+spring:
+  cloud:
+    consul:
+      enabled: false

@@ -1,0 +1,74 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: visit-tracker-service
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:visits_db}
+    username: ${POSTGRES_USER:clinic}
+    password: ${POSTGRES_PASSWORD:clinic}
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.xml
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+  cloud:
+    consul:
+      host: ${CONSUL_HOST:localhost}
+      port: ${CONSUL_PORT:8500}
+      discovery:
+        register: true
+        prefer-ip-address: true
+        health-check-path: /actuator/health
+        health-check-interval: 10s
+        instance-id: ${spring.application.name}-${server.port}-${random.value}
+    openfeign:
+      client:
+        config:
+          patient-service:
+            connect-timeout: 1000
+            read-timeout: 2000
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+clients:
+  patient-service:
+    # empty by default: Feign resolves patient-service via Consul + LoadBalancer.
+    # Set (e.g. to a WireMock URL in tests) to bypass discovery with a direct URL.
+    url: ${PATIENT_SERVICE_URL:}
+
+outbox:
+  relay:
+    delay-ms: 1000
+    batch-size: 50
+
+performance:
+  slow-call-threshold-ms: 500
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      patientService:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10
+        minimum-number-of-calls: 4
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 2
+  retry:
+    instances:
+      patientService:
+        max-attempts: 3
+        wait-duration: 200ms
+  timelimiter:
+    instances:
+      patientService:
+        timeout-duration: 2s
+        cancel-running-future: true

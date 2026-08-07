@@ -1,0 +1,45 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: gateway-service
+  cloud:
+    consul:
+      host: ${CONSUL_HOST:localhost}
+      port: ${CONSUL_PORT:8500}
+      discovery:
+        register: true
+        prefer-ip-address: true
+        health-check-path: /actuator/health
+        health-check-interval: 10s
+    gateway:
+      server:
+        webflux:
+          # Explicit routes only — the discovery locator stays off so nothing
+          # is exposed through the gateway by accident (e.g. /api/v1/performance).
+          discovery:
+            locator:
+              enabled: false
+          routes:
+            - id: patient-service
+              uri: lb://patient-service
+              predicates:
+                - Path=/api/v1/patients/**
+            - id: visit-tracker-service
+              uri: lb://visit-tracker-service
+              predicates:
+                - Path=/api/v1/visits/**
+            - id: doctor-service
+              uri: lb://doctor-service
+              predicates:
+                - Path=/api/v1/doctors/**
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
+  endpoint:
+    health:
+      show-details: always

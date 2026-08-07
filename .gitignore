@@ -1,0 +1,23 @@
+# Maven
+target/
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+release.properties
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+.factorypath
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs & temp
+*.log
+hs_err_pid*
+replay_pid*
