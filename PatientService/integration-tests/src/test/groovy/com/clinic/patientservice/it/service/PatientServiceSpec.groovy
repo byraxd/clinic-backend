@@ -1,11 +1,14 @@
 package com.clinic.patientservice.it.service
 
+import com.clinic.patientservice.config.CacheConfig
 import com.clinic.patientservice.exception.EmailConflictException
 import com.clinic.patientservice.exception.PatientNotFoundException
 import com.clinic.patientservice.it.BaseSpecification
 import com.clinic.patientservice.service.PatientService
 import com.clinic.patientservice.service.dto.PatientDto
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.transaction.PlatformTransactionManager
+import org.springframework.transaction.support.TransactionTemplate
 
 import java.time.Instant
 import java.time.LocalDate
@@ -18,6 +21,9 @@ class PatientServiceSpec extends BaseSpecification {
 
     @Autowired
     PatientService patientService
+
+    @Autowired
+    PlatformTransactionManager transactionManager
 
     def "create persists the patient and returns db-managed fields"() {
         when:
@@ -105,6 +111,47 @@ class PatientServiceSpec extends BaseSpecification {
 
         then:
         thrown(PatientNotFoundException)
+    }
+
+    def "applyVisitCompleted holds the cache entry until its transaction commits"() {
+        given: "a patient whose cache entry is warm"
+        def id = patientService.create(dto("Jane", "jane@example.com")).id()
+        patientService.getById(id)
+        def cache = cacheManager.getCache(CacheConfig.PATIENTS_CACHE)
+        assert cache.get(id) != null
+
+        when: "the event is applied inside a transaction the test controls"
+        def cachedInsideTransaction = new TransactionTemplate(transactionManager).execute {
+            patientService.applyVisitCompleted(UUID.randomUUID(), id, Instant.parse("2026-05-10T09:00:00Z"))
+            cache.get(id)
+        }
+
+        then: "the entry survived the open transaction — a concurrent read there would have"
+        // re-cached the pre-commit row for the whole TTL — and is gone once it committed
+        cachedInsideTransaction != null
+        cache.get(id) == null
+
+        and: "the next read reflects the committed update"
+        patientService.getById(id).lastVisitDate() == LocalDate.parse("2026-05-10")
+    }
+
+    def "a rolled back applyVisitCompleted leaves the cache entry intact"() {
+        given:
+        def id = patientService.create(dto("Jane", "jane@example.com")).id()
+        patientService.getById(id)
+        def cache = cacheManager.getCache(CacheConfig.PATIENTS_CACHE)
+
+        when:
+        new TransactionTemplate(transactionManager).execute { status ->
+            patientService.applyVisitCompleted(UUID.randomUUID(), id, Instant.parse("2026-05-10T09:00:00Z"))
+            status.setRollbackOnly()
+            null
+        }
+
+        then: "nothing was written, so the cached copy is still the truth"
+        cache.get(id) != null
+        databaseHelper.lastVisitDate(id) == null
+        databaseHelper.processedEventCount() == 0
     }
 
     private static PatientDto dto(String firstName, String email) {
