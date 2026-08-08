@@ -43,6 +43,12 @@ clients:
     # empty by default: Feign resolves patient-service via Consul + LoadBalancer.
     # Set (e.g. to a WireMock URL in tests) to bypass discovery with a direct URL.
     url: ${PATIENT_SERVICE_URL:}
+    executor:
+      # Dedicated bounded pool for the blocking Feign call — never the ForkJoin common pool.
+      # Queue stays short on purpose: waiting longer than the 2s time limiter only buys timeouts,
+      # so it is better to reject and answer 503 than to queue.
+      pool-size: 16
+      queue-capacity: 32
 
 outbox:
   relay:
