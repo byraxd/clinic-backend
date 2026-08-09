@@ -59,7 +59,9 @@ public class PatientServiceImpl implements PatientService {
         long total = patientDao.count(name, email);
         List<PatientDto> content = total == 0
                 ? List.of()
-                : patientDao.findPage(name, email, size, page * size).stream()
+                // (long) cast before the multiply: page is only bounded by @Min(0), so an int
+                // product wraps past ~21.5M pages and yields a negative or wrong offset
+                : patientDao.findPage(name, email, size, (long) page * size).stream()
                         .map(patientMapper::toDto)
                         .toList();
         return new PatientPage(content, page, size, total);

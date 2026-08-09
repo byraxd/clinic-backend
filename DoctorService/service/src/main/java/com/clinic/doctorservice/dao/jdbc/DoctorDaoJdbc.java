@@ -59,7 +59,7 @@ public class DoctorDaoJdbc implements DoctorDao {
     }
 
     @Override
-    public List<Doctor> findPage(String name, String specialization, int limit, int offset) {
+    public List<Doctor> findPage(String name, String specialization, int limit, long offset) {
         MapSqlParameterSource params = new MapSqlParameterSource()
                 .addValue("limit", limit)
                 .addValue("offset", offset);

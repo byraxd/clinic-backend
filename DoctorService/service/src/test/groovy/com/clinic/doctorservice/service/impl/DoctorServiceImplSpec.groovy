@@ -77,11 +77,26 @@ class DoctorServiceImplSpec extends Specification {
 
         then:
         1 * doctorDao.count("do", null) >> 21L
-        1 * doctorDao.findPage("do", null, 10, 20) >> [storedDoctor(7L, "Jane", "Doe", "jane@example.com")]
+        1 * doctorDao.findPage("do", null, 10, 20L) >> [storedDoctor(7L, "Jane", "Doe", "jane@example.com")]
         page.totalElements() == 21L
         page.content()*.id() == [7L]
         page.page() == 2
         page.size() == 10
+    }
+
+    def "getDoctors computes the offset in long arithmetic so a high page cannot overflow"() {
+        when: "page * size exceeds Integer.MAX_VALUE"
+        service.getDoctors(page, size, null, null)
+
+        then: "the offset stays positive and exact instead of wrapping"
+        1 * doctorDao.count(null, null) >> 1L
+        1 * doctorDao.findPage(null, null, size, expectedOffset) >> []
+
+        where:
+        page        | size || expectedOffset
+        30_000_000  | 100  || 3_000_000_000L
+        100_000_000 | 100  || 10_000_000_000L
+        21_474_837  | 100  || 2_147_483_700L
     }
 
     def "getDoctors skips the page query entirely when the count is zero"() {

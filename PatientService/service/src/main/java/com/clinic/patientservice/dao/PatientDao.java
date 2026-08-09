@@ -20,8 +20,11 @@ public interface PatientDao {
     /**
      * One page of patients matching the filters, ordered by id.
      * Shares its WHERE builder with {@link #count(String, String)}.
+     *
+     * <p>{@code offset} is a long: {@code page * size} exceeds int range for high page
+     * numbers, and an int offset would wrap to a negative or wrong value.
      */
-    List<Patient> findPage(String name, String email, int limit, int offset);
+    List<Patient> findPage(String name, String email, int limit, long offset);
 
     /**
      * Total number of patients matching the same filters as {@link #findPage}.
