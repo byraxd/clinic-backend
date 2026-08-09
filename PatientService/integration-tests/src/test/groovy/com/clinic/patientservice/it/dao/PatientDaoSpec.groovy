@@ -110,6 +110,14 @@ class PatientDaoSpec extends BaseSpecification {
         patientDao.count(null, null) == 5
     }
 
+    def "an offset beyond int range is accepted by the database and yields an empty page"() {
+        given:
+        databaseHelper.insertPatient("Jane", "Doe", "jane@example.com")
+
+        expect: "OFFSET 3000000000 is a valid bigint, not a wrapped negative"
+        patientDao.findPage(null, null, 100, 3_000_000_000L).isEmpty()
+    }
+
     // --- update / delete ---
 
     def "update rewrites the row and returns the fresh state"() {

@@ -67,7 +67,7 @@ public class PatientDaoJdbc implements PatientDao {
     }
 
     @Override
-    public List<Patient> findPage(String name, String email, int limit, int offset) {
+    public List<Patient> findPage(String name, String email, int limit, long offset) {
         MapSqlParameterSource params = new MapSqlParameterSource()
                 .addValue("limit", limit)
                 .addValue("offset", offset);

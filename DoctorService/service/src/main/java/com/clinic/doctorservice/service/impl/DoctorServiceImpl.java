@@ -50,7 +50,9 @@ public class DoctorServiceImpl implements DoctorService {
         long total = doctorDao.count(name, specialization);
         List<DoctorDto> content = total == 0
                 ? List.of()
-                : doctorDao.findPage(name, specialization, size, page * size).stream()
+                // (long) cast before the multiply: page is only bounded by @Min(0), so an int
+                // product wraps past ~21.5M pages and yields a negative or wrong offset
+                : doctorDao.findPage(name, specialization, size, (long) page * size).stream()
                         .map(doctorMapper::toDto)
                         .toList();
         return new DoctorPage(content, page, size, total);
